@@ -32,16 +32,30 @@
     @include('layouts.footer')
 </div>
 
+<!-- Wadah modal untuk form AJAX (Jobsheet 06). Isinya dimuat oleh modalAction(). -->
+<div class="modal fade" id="modal-ajax" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
 <!-- jQuery (dibutuhkan DataTables) -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <!-- Popper dan Bootstrap 5 -->
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"></script>
 <!-- AdminLTE 4 -->
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.0/dist/js/adminlte.min.js"></script>
 <!-- DataTables -->
 <script src="https://cdn.datatables.net/2.3.5/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/2.3.5/js/dataTables.bootstrap5.min.js"></script>
+<!-- jQuery Validation + pesan bahasa Indonesia (Jobsheet 06) -->
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/localization/messages_id.min.js"></script>
+<!-- SweetAlert2 (sudah termasuk CSS) -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.3/dist/sweetalert2.all.min.js"></script>
+<!-- Fungsi bersama form modal AJAX -->
+<script src="{{ asset('js/ajax-crud.js') }}"></script>
 @stack('js')
 </body>
 </html>

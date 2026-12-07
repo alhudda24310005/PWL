@@ -11,9 +11,10 @@
         <div class="card-header">
             <h3 class="card-title">Daftar user yang terdaftar dalam sistem</h3>
             <div class="card-tools">
-                <a href="{{ route('user.create') }}" class="btn btn-primary btn-sm">
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-url="{{ route('user.create_ajax') }}" onclick="modalAction(this.dataset.url)">
                     <i class="bi bi-plus-lg"></i> Tambah
-                </a>
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -39,6 +40,11 @@
             { data: 'level.level_nama', name: 'level.level_nama', orderable: false },
             { data: 'aksi', orderable: false, searchable: false },
         ],
+    });
+
+    // Setelah tambah/edit/hapus lewat AJAX berhasil, muat ulang tabel tanpa pindah halaman
+    document.addEventListener('ajax-crud:saved', function () {
+        tableUser.ajax.reload(null, false);
     });
 </script>
 @endpush
