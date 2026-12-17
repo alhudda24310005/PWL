@@ -62,10 +62,11 @@ return [
     */
 
     'providers' => [
-        'users' => [
-            'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
-        ],
+    'users' => [
+        'driver' => 'eloquent',
+        'model' => env('AUTH_MODEL', App\Models\UserModel::class), // Jobsheet 07: pakai tabel m_user
+    ],
+
 
         // 'users' => [
         //     'driver' => 'database',

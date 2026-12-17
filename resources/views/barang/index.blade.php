@@ -11,6 +11,13 @@
         <div class="card-header">
             <h3 class="card-title">Daftar barang yang terdaftar dalam sistem</h3>
             <div class="card-tools">
+                <button type="button" class="btn btn-info btn-sm"
+                        data-url="{{ route('barang.import') }}" onclick="modalAction(this.dataset.url)">
+                    <i class="bi bi-upload"></i> Import
+                </button>
+                <a href="{{ route('barang.export_excel') }}" class="btn btn-success btn-sm" data-export>
+                    <i class="bi bi-file-earmark-excel"></i> Export Excel
+                </a>
                 <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
                     <i class="bi bi-plus-lg"></i> Tambah
                 </a>
@@ -68,8 +75,10 @@
         ],
     });
 
-    document.getElementById('filter_kategori').addEventListener('change', function () {
+    const filterKategori = document.getElementById('filter_kategori');
+    filterKategori.addEventListener('change', function () {
         tableBarang.ajax.reload();
+        setExportFilter({ kategori_id: filterKategori.value });
     });
 </script>
 @endpush

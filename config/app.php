@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'), // Jobsheet 08: waktu transaksi memakai WIB
 
     /*
     |--------------------------------------------------------------------------

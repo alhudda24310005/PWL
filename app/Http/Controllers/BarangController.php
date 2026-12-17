@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BarangRequest;
+use App\Http\Requests\ImportRequest;
 use App\Models\BarangModel;
 use App\Models\KategoriModel;
+use App\Services\ExcelService;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
 class BarangController extends Controller
 {
+    // Urutan kolom file Excel untuk import (Jobsheet 08)
+    private const KOLOM_IMPORT = ['kategori_kode', 'barang_kode', 'barang_nama', 'harga_beli', 'harga_jual'];
+
     public function index()
     {
         $kategoris = KategoriModel::all();
@@ -93,5 +99,50 @@ class BarangController extends Controller
         } catch (\Illuminate\Database\QueryException $e) {
             return redirect()->route('barang.index')->with('error', 'Data barang gagal dihapus karena masih terkait dengan data lain');
         }
+    }
+
+    // Form upload di dalam modal (Jobsheet 08)
+    public function import()
+    {
+        return view('partials.import_ajax', [
+            'judul'    => 'Barang',
+            'action'   => route('barang.import_ajax'),
+            'template' => route('barang.template'),
+            'kolom'    => self::KOLOM_IMPORT,
+        ]);
+    }
+
+    // Template Excel dibuat dari kode, sehingga kolomnya selalu sesuai dengan import.
+    // Sheet kedua berisi daftar kode kategori yang bisa dipakai.
+    public function template()
+    {
+        return ExcelService::download('template_barang.xlsx', [
+            'Data Barang' => ['headings' => self::KOLOM_IMPORT, 'rows' => []],
+            'Referensi Kategori' => [
+                'headings' => ['kategori_kode', 'kategori_nama'],
+                'rows'     => KategoriModel::orderBy('kategori_kode')->get(['kategori_kode', 'kategori_nama'])->toArray(),
+            ],
+        ]);
+    }
+
+    public function import_ajax(ImportRequest $request)
+    {
+        $rows = ExcelService::read($request->file('file_import'), self::KOLOM_IMPORT);
+        $kategori = KategoriModel::pluck('kategori_id', 'kategori_kode');   // ['ELK' => 1, ...]
+
+        // Aturan validasi diambil dari BarangRequest agar sama dengan form tambah
+        $form = new BarangRequest();
+
+        $hasil = ExcelService::import(
+            $rows, $form->rules(), $form->messages(), $form->attributes(),
+            save: fn (array $data) => BarangModel::create($data),
+            prepare: function (array $row) use ($kategori) {
+                // kode kategori -> kategori_id (0 = kode tidak dikenal, ditolak aturan exists)
+                $row['kategori_id'] = $row['kategori_kode'] ? ($kategori[$row['kategori_kode']] ?? 0) : null;
+                return $row;
+            },
+        );
+
+        return ExcelService::importResponse($hasil);
     }
 }
